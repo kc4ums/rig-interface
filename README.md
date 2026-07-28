@@ -19,6 +19,28 @@ If your PC-side software is fixed to a specific PTT method (e.g. WSJT-X's
 "RTS" option) and can't send raw bytes, say so and the RTS-sensing version
 can be brought back.
 
+## Using this with JS8Call
+
+JS8Call (via Hamlib) can only key PTT by asserting RTS/DTR or sending a
+rig-specific CAT command — it has no way to send the Nano's raw `K`/`U`
+bytes directly. `bridge/js8call_ptt_bridge.py` bridges the gap: it sits on
+one end of a virtual null-modem serial pair, watches the RTS (or DTR) line
+JS8Call toggles on the other end, and forwards `K`/`U` to the Nano's real
+COM port.
+
+1. Install [com0com](https://sourceforge.net/projects/com0com/) and create
+   a virtual port pair, e.g. `COM8 <-> COM9`.
+2. In JS8Call: **Settings > Radio** — Rig = `None`, PTT Method = `RTS` (or
+   `DTR`), Serial Port = `COM8`.
+3. `pip install pyserial`, then run:
+   ```
+   python bridge/js8call_ptt_bridge.py --nano-port COM5 --bridge-port COM9 --line rts
+   ```
+   (substitute the Nano's actual COM port for `COM5`, and `--line dtr` if
+   you picked DTR in step 2.)
+4. Key up from JS8Call and confirm the bridge script logs `PTT ON`/`PTT
+   OFF` and D13 on the Nano follows.
+
 ## PTT output circuit (opto-isolated)
 
 Isolating the Nano/PC from the rig's PTT line and chassis ground avoids
